@@ -21,7 +21,7 @@ typedef struct
 
 void initializeDeck (card cards[CARDS_IN_DECK]); // Initializing the cards in an array
 void shuffleCards (card cards[CARDS_IN_DECK]);   // Shuffling the cards in that array itself
-void distributingCards (card cards[CARDS_IN_DECK], card disribution[NO_OF_PLAYERS][CARDS_PER_PLAYER]);  // Distributing the cards to each player, where the disribution will give 8 cards to each player
+void distributingCards (card cards[CARDS_IN_DECK], card disribution[NO_OF_PLAYERS][CARDS_PER_PLAYER], int phase);  // Distributing the cards to each player, where the disribution will give 8 cards to each player
 void displayCards (card display[CARDS_PER_PLAYER], int count);  // Display what are the 8 cards that each player has in his hand
 
 
