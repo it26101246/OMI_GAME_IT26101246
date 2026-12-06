@@ -1,20 +1,25 @@
 #include <stdio.h>
+#include <string.h>
 #include "file.h"
 
 // This file contains 04 functions 
 
 // Saving the cards received by the computer patner into a text file //FUNCTION 01
 
+
 void save_Partner_Cards(card player[CARDS_PER_PLAYER], int count)
 {
-    
     FILE *fp;
     int position;
 
-    fp = fopen(PARTNER_FILE, "w"); // Opening the text file to save the partner's cards
+    char suitNames[NO_OF_SUITS][10] = {"Clubs", "Diamonds", "Hearts", "Spades"};
+
+    char rankNames[8][6] = {"7", "8", "9", "10", "Jack", "Queen", "King", "Ace"};
+
+    fp = fopen(PARTNER_FILE, "w"); // Opening the partner's file in writing mode
 
     
-    if(fp == NULL) // Confirm whether the file has opened 
+    if(fp == NULL)
     {
         
 	printf("Unable to open the partner file.\n");
@@ -23,31 +28,42 @@ void save_Partner_Cards(card player[CARDS_PER_PLAYER], int count)
     }
 
     
+    fprintf(fp, "%d\n", count); // Writing the number of remaining cards
+
+    
     for(position = 0; position < count; position++)
     {
         
-	fprintf(fp, "%d %d\n", player[position].suit, player[position].rank); // Writing the suit and rank of each card into the file
+	 fprintf(fp, "%s of %s\n", rankNames[player[position].rank - 7], suitNames[player[position].suit]); // Writing the name of each card
     
     }
 
     
-    fclose(fp); // Closing file after saving all the cards
+    fclose(fp); // Closing the partner's file
 
 }
 
 
-// Reading suit and rank of each card stored in the partner's text file  // FUNCTION 02
 
+// Reading suit and rank of each card stored in the partner's text file  // FUNCTION 02
 
 int read_Partner_Cards(card player[CARDS_PER_PLAYER])
 {
     FILE *fp;
-    int count = 0;
 
-    fp = fopen(PARTNER_FILE, "r"); // Opening the partner's text file in reading mode
+    int count, position, i;
+
+    char rank[6];
+    char suit[10];
+
+    char suitNames[NO_OF_SUITS][10] = {"Clubs", "Diamonds", "Hearts", "Spades"};
+
+    char rankNames[8][6] = {"7", "8", "9", "10", "Jack", "Queen", "King", "Ace"};
+
+    fp = fopen(PARTNER_FILE, "r"); // Opening the partner's file in reading mode
 
     
-    if(fp == NULL) // Checking whether the file has opened successfully
+    if(fp == NULL)
     {
         
 	printf("Unable to read the partner file.\n");
@@ -56,25 +72,66 @@ int read_Partner_Cards(card player[CARDS_PER_PLAYER])
     }
 
     
-    while(count < CARDS_PER_PLAYER) // Making sure the number of cards does not exceed eight
+    if(fscanf(fp, "%d", &count) != 1 || count < 0 || count > CARDS_PER_PLAYER)
     {
         
-	if(fscanf(fp, "%d %d", &player[count].suit, &player[count].rank) != 2) // Reading the suit and rank of each card
-        {
-            
-	   break;
-        
-	}
-
-        count++; // Increasing the count after reading a card successfully
+	fclose(fp);
+        return -1;
     
     }
 
     
-    fclose(fp); // Closing the file after reading the cards
+    for(position = 0; position < count; position++)
+    {
+        
+	if(fscanf(fp, "%5s of %9s", rank, suit) != 2)
+        {
+            
+            fclose(fp);
+            return -1;
+        
+	}
 
-    
-    return count; // Returning the number of cards read from the file
+        player[position].rank = -1;
+        player[position].suit = -1;
+
+        
+	for(i = 0; i < 8; i++)
+        {
+            
+            if(strcmp(rank, rankNames[i]) == 0)
+            {
+                
+		player[position].rank = i + 7; // Converting the rank name into its numerical value
+                break;
+            
+	    }
+        
+	}
+
+        
+	for(i = 0; i < NO_OF_SUITS; i++)
+        {
+            
+	    if(strcmp(suit, suitNames[i]) == 0)
+            {
+                player[position].suit = i; // Converting the suit name into its numerical value
+                break;
+            
+	    }
+        }
+
+        
+	if(player[position].rank == -1 || player[position].suit == -1)
+        {
+            fclose(fp);
+            return -1;
+        }
+    }
+
+    fclose(fp); // Closing the partner's file
+
+    return count; // Returning the number of remaining cards
 
 }
 
