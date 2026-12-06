@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "game.h"
+#include "file.h"
 
 // The game file has 07 functions
 
@@ -141,6 +142,9 @@ int play_Trick(card distribution[NO_OF_PLAYERS][CARDS_PER_PLAYER], int count[NO_
 
     int turn, player, position, winner;
     int leadingsuit = -1;
+    int partnerCount; // Storing the number of cards read from the partner's file
+
+    char message[100]; // Storing the messages to be recorded in the log file
 
     char suitNames[NO_OF_SUITS][10] = {"Clubs", "Diamonds", "Hearts", "Spades"};
 
@@ -160,36 +164,48 @@ int play_Trick(card distribution[NO_OF_PLAYERS][CARDS_PER_PLAYER], int count[NO_
 	if(leadingsuit != -1)
         {
             
-	   printf("Leading Suit: %s\n", suitNames[leadingsuit]); // Displaying the leading suit of the trick
-        
-	}
+	   printf("Leading Suit: %s\n", suitNames[leadingsuit]); // Displaying the leading suit
+        }
 
         
-	if(player == 0)
+	if(player == 0) // Human player selecting a card
         {
             
 	   position = selecting_Human_Card(distribution[player], count[player], leadingsuit);
+        }
+        
+	else if(player == 2) // Computer partner selecting a card
+        {
+            
+	    partnerCount = read_Partner_Cards(distribution[player]); // Reading the remaining cards from the partner's file
+
+            
+	    if(partnerCount != count[player])
+            {
+                
+		printf("Error reading partner's cards.\n");
+                return -1;
+            }
+
+            
+	    position = select_Partner_Card(distribution[player], count[player], leadingsuit, trumpsuit);
         
 	}
         
-	else if(player == 2)
+	else // Computer opponent selecting a card
         {
             
-	   position = select_Partner_Card(distribution[player], count[player], leadingsuit, trumpsuit);
-        }
+	    position = select_Opponent_Card(distribution[player], count[player], leadingsuit, trumpsuit);
         
-	else
-        {
-            
-	   position = select_Opponent_Card(distribution[player], count[player], leadingsuit, trumpsuit);
-        }
+	}
 
         
 	if(position < 0 || position >= count[player])
         {
             
-	   return -1; // Stopping the trick if the selected card position is invalid
+	    return -1; // Stopping the trick if the selected card position is invalid
         }
+
 
         
 	playedCards[turn] = distribution[player][position]; // Storing the card played by the player
@@ -199,33 +215,68 @@ int play_Trick(card distribution[NO_OF_PLAYERS][CARDS_PER_PLAYER], int count[NO_
         {
             
 	   leadingsuit = playedCards[turn].suit; // Taking the suit of the first card as the leading suit
-        }
+        
+	}
 
         
 	
-	printf("Player %d played %s of %s\n", player + 1, rankNames[playedCards[turn].rank - 7], suitNames[playedCards[turn].suit]); // Displaying the card played by the player
+	
+	printf("Player %d played %s of %s\n", player + 1,
+               rankNames[playedCards[turn].rank - 7],
+               suitNames[playedCards[turn].suit]); // Displaying the card played by the player
 
         
+	
+	sprintf(message, "Player %d played %s of %s", player + 1,
+                rankNames[playedCards[turn].rank - 7],
+                suitNames[playedCards[turn].suit]); // Preparing the details of the played card
+
+        
+	
+	log_Game_Activity(message); // Recording the played card in the log file
+
+        
+	
 	remove_Card(distribution[player], count[player], position); // Removing the played card
 
         
+	
 	count[player]--; // Reducing the number of remaining cards
+
+        
+	
+	if(player == 2)
+        {
+            
+	   update_Partner_Cards(distribution[player], count[player]); // Updating the partner's remaining cards in the text file
+        
+	}
+    
     
     }
 
     
+    
+    
     winner = determining_Trick_Winner(playedCards, leadingsuit, trumpsuit);
 
+    
     winner = (leader + winner) % NO_OF_PLAYERS; // Finding the actual player who won the trick
 
+    
     printf("\nPlayer %d won the trick.\n", winner + 1);
+
+    
+    
+    sprintf(message, "Player %d won the trick.", winner + 1); // Preparing the details of the trick winner
+
+    
+    log_Game_Activity(message); // Recording the trick winner in the log file
 
     
     return winner; // Returning the player who will lead the next trick
 
 }
-
-
 
 
 // Counting the tricks won by each team and determining the wining team in the game // FUNCTION 04
