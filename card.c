@@ -30,14 +30,14 @@ void shuffleCards (card cards[CARDS_IN_DECK])
 	int j;
 	card temp;
 
-// looping the cards, where the variable temp will be a free space in order to store the card which is about to get swap
+	// looping the cards, where the variable temp will be a free space in order to store the card which is about to get swap
 
 	for (i= CARDS_IN_DECK - 1; i > 0; i = i -1)	// Starting the loop from the last element of the array which is [31]
 	{
 		j = rand() % (i+1);        // Generates a random number and with the modulas it find the remainder and for that speacific value it allocated a space in the array
-		
+
 		// Swapping the cards in between the variable temp,i and j
-		
+
 		temp = cards[i];
 		cards[i] = cards[j];
 		cards[j] = temp;
@@ -71,10 +71,10 @@ void distributingCards (card cards[CARDS_IN_DECK], card distribution[NO_OF_PLAYE
 	else
 	{
 		return;
-	
+
 	}
 
-	
+
 	for (player = 0; player < NO_OF_PLAYERS; player++) // Provided the card to each player during the two phases mentioned above
 	{
 
@@ -82,10 +82,10 @@ void distributingCards (card cards[CARDS_IN_DECK], card distribution[NO_OF_PLAYE
 		{
 			distribution[player][position] = cards[index];
 
-	        	index++; 
+			index++; 
 
 		}
-	
+
 	}
 
 }
@@ -104,24 +104,24 @@ void displayCards (card display[CARDS_PER_PLAYER], int count) // count - No of c
 
 		switch (display[position].rank) // Defining names of the card based on its rank
 		{
-                     case 11:
-			printf("Jack");
-			break;
+			case 11:
+				printf("Jack");
+				break;
 
-		     case 12:
-			printf("Queen");
-                        break;
+			case 12:
+				printf("Queen");
+				break;
 
-		     case 13:
-			printf("King");
-			break;
-		       
-		     case 14:
-			printf("Ace");
-			break;
+			case 13:
+				printf("King");
+				break;
 
-		     default:
-			printf("%d", display[position].rank);
+			case 14:
+				printf("Ace");
+				break;
+
+			default:
+				printf("%d", display[position].rank);
 
 		}
 
@@ -132,22 +132,22 @@ void displayCards (card display[CARDS_PER_PLAYER], int count) // count - No of c
 		{
 
 			case 0:
-			    printf("Clubs");
-			    break;
+				printf("Clubs");
+				break;
 
 			case 1:
-			    printf("Diamonds");
-                            break;
+				printf("Diamonds");
+				break;
 
 			case 2:
-			    printf("Hearts");
-			    break;
+				printf("Hearts");
+				break;
 
 			case 3:
-			    printf("Spades");
-			    break;
+				printf("Spades");
+				break;
 
-	        }
+		}
 
 		printf("\n");
 
@@ -160,12 +160,6 @@ void displayCards (card display[CARDS_PER_PLAYER], int count) // count - No of c
 
 
 
-   
-
-
-
-
-				
 
 
 
@@ -174,8 +168,13 @@ void displayCards (card display[CARDS_PER_PLAYER], int count) // count - No of c
 
 
 
-	
 
 
 
-      
+
+
+
+
+
+
+
