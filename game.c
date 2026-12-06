@@ -134,75 +134,97 @@ int determining_Trick_Winner(card playedCards[NO_OF_PLAYERS], int leadingsuit, i
 
 // Playing one complete trick, where four players will be placing one card baed on the suit  //FUNCTION 03
 
+
 int play_Trick(card distribution[NO_OF_PLAYERS][CARDS_PER_PLAYER], int count[NO_OF_PLAYERS], int leader, int trumpsuit)
 {
     card playedCards[NO_OF_PLAYERS];
-    int turn, player, position, winner;
-    int leadingsuit = -1;  // No leading suit at the start
 
+    int turn, player, position, winner;
+    int leadingsuit = -1;
+
+    char suitNames[NO_OF_SUITS][10] = {"Clubs", "Diamonds", "Hearts", "Spades"};
+
+    char rankNames[8][6] = {"7", "8", "9", "10", "Jack", "Queen", "King", "Ace"};
+
+    printf("\nTrump Suit: %s\n", suitNames[trumpsuit]); // Displaying the selected trump suit
+
+    
     for(turn = 0; turn < NO_OF_PLAYERS; turn++)
     {
         
-	player = (leader + turn) % NO_OF_PLAYERS; // Finding whose turn it is
+	player = (leader + turn) % NO_OF_PLAYERS; // Finding the player whose turn it is
+
         printf("\nPlayer %d's turn\n", player + 1);
 
         
-	if(player == 0) // Human player's card selection
+	if(leadingsuit != -1)
+        {
+            
+	   printf("Leading Suit: %s\n", suitNames[leadingsuit]); // Displaying the leading suit of the trick
+        
+	}
+
+        
+	if(player == 0)
         {
             
 	   position = selecting_Human_Card(distribution[player], count[player], leadingsuit);
         
 	}
         
-	
-	else if(player == 2) // Computer partner's card selection
+	else if(player == 2)
         {
             
-	    position = select_Partner_Card(distribution[player], count[player], leadingsuit, trumpsuit);
+	   position = select_Partner_Card(distribution[player], count[player], leadingsuit, trumpsuit);
         }
         
-	
-	
-	else // Computer opponent's card selection
-        {
-            position = select_Opponent_Card(distribution[player], count[player], leadingsuit, trumpsuit);
-        
-	}
-
-        
-	if(position < 0 || position >= count[player]) // Checking the selected position
+	else
         {
             
-	    return -1;
-        
-	}
+	   position = select_Opponent_Card(distribution[player], count[player], leadingsuit, trumpsuit);
+        }
 
         
-	playedCards[turn] = distribution[player][position]; // Storing the played card
+	if(position < 0 || position >= count[player])
+        {
+            
+	   return -1; // Stopping the trick if the selected card position is invalid
+        }
+
+        
+	playedCards[turn] = distribution[player][position]; // Storing the card played by the player
 
         
 	if(turn == 0)
         {
             
-	    leadingsuit = playedCards[turn].suit; // Taking the suit of the first card
+	   leadingsuit = playedCards[turn].suit; // Taking the suit of the first card as the leading suit
         }
 
         
 	
+	printf("Player %d played %s of %s\n", player + 1, rankNames[playedCards[turn].rank - 7], suitNames[playedCards[turn].suit]); // Displaying the card played by the player
+
+        
 	remove_Card(distribution[player], count[player], position); // Removing the played card
-        count[player]--; // Reducing the remaining card count
+
+        
+	count[player]--; // Reducing the number of remaining cards
+    
     }
 
     
-    
     winner = determining_Trick_Winner(playedCards, leadingsuit, trumpsuit);
-    winner = (leader + winner) % NO_OF_PLAYERS; // Finding the actual winning player
+
+    winner = (leader + winner) % NO_OF_PLAYERS; // Finding the actual player who won the trick
+
+    printf("\nPlayer %d won the trick.\n", winner + 1);
 
     
-    printf("\nPlayer %d won the trick.\n", winner + 1);
-    return winner; // The winner will lead the next trick
+    return winner; // Returning the player who will lead the next trick
 
 }
+
 
 
 
