@@ -353,7 +353,7 @@ void updating_The_Score(int scores[NO_OF_TEAMS], int winningTeam, int trumpPlaye
 
 // Checking whether the team has scored 10 points and deciding the wining team  //FUNCTION 07
 
-int check_Match_Winner(int scores[NO_OF_TEAMS])
+int check_The_Match_Winner(int scores[NO_OF_TEAMS])
 {
     
     if(scores[0] >= WINNING_SCORE) // Checking whether Team 1 has reached the required score
